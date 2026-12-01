@@ -1,0 +1,11 @@
+logs/*
+!logs/.gitkeep
+plugins/*
+!plugins/.gitkeep
+__pycache__/
+*.pyc
+.env
+.DS_Store
+airflow.db
+.idea/
+.vscode/

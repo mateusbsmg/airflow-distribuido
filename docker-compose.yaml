@@ -1,0 +1,252 @@
+# =============================================================================
+# ATIVIDADE 02 — AIRFLOW DISTRIBUIDO (CeleryExecutor)
+# =============================================================================
+#
+# Arquitetura:
+#   postgres              banco de metadados do Airflow (DAGs, execucoes, estados)
+#   postgres_marketplace   banco analitico onde Users/Products/Carts sao gravados
+#   redis                  broker Celery (fila "default")
+#   airflow-init           prepara o banco e cria o usuario admin (roda 1 vez)
+#   airflow-webserver      UI em http://localhost:8082
+#   airflow-scheduler      le as DAGs e publica as tasks na fila
+#   airflow-triggerer      suporte a tasks deferrable
+#   airflow-flower         UI de monitoramento dos workers em http://localhost:5555
+#   airflow-worker         servico ESCALAVEL (sem replica fixa): a quantidade de
+#                          containers e escolhida em tempo de execucao com --scale,
+#                          manualmente ou pelo scripts/autoscaler.py
+#
+# Uso tipico (dentro desta pasta):
+#   docker compose up -d --scale airflow-worker=3      # sobe com 3 workers fixos
+#   docker compose ps                                   # confere quantos estao de pe
+#   docker compose up -d --scale airflow-worker=5       # escala para 5 sem derrubar nada
+#   docker compose up -d --scale airflow-worker=2       # reduz para 2 sem derrubar nada
+#   docker compose stop airflow-worker && docker compose rm -f airflow-worker   # destroi os workers
+#   docker compose down                                 # derruba tudo
+#   docker compose down -v                               # derruba tudo e apaga os volumes
+#
+# stop_grace_period no worker: quando um worker e removido (scale down), o
+# Docker manda SIGTERM antes do SIGKILL. O Celery trata SIGTERM como "warm
+# shutdown": para de pegar tasks novas, mas termina a task em andamento antes
+# de sair. Por isso o grace period precisa ser MAIOR que o tempo maximo de
+# processamento simulado (FAKESTORE_PROCESSING_SECONDS), senao a task seria
+# morta no meio (SIGKILL) e o trabalho seria perdido.
+# =============================================================================
+
+name: atividade02-airflow-distribuido
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  environment:
+    &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+    AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Sao_Paulo
+    AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: America/Sao_Paulo
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+    AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: '10'
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+    # Connection automatica (AIRFLOW_CONN_<CONN_ID> em maiusculo) para o banco
+    # onde Users/Products/Carts sao persistidos.
+    AIRFLOW_CONN_POSTGRES_MARKETPLACE: postgresql://marketplace:marketplace@postgres_marketplace:5432/marketplace_db
+    FAKESTORE_PROCESSING_SECONDS: "${FAKESTORE_PROCESSING_SECONDS:-20}"
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./plugins:/opt/airflow/plugins
+    - ./include:/opt/airflow/include
+    - ./logs:/opt/airflow/logs
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on:
+    &airflow-common-depends-on
+    postgres:
+      condition: service_healthy
+    postgres_marketplace:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+
+  # ---------------------------------------------------------------------
+  # Banco de metadados do Airflow
+  # ---------------------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: atividade02-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    restart: always
+
+  # ---------------------------------------------------------------------
+  # Banco analitico: Users / Products / Carts capturados da FakeStore API
+  # ---------------------------------------------------------------------
+  postgres_marketplace:
+    image: postgres:15-alpine
+    container_name: atividade02-postgres-marketplace
+    environment:
+      POSTGRES_USER: marketplace
+      POSTGRES_PASSWORD: marketplace
+      POSTGRES_DB: marketplace_db
+    volumes:
+      - postgres-marketplace-volume:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "marketplace"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    restart: always
+
+  # ---------------------------------------------------------------------
+  # Redis — broker Celery (fila "default")
+  # ---------------------------------------------------------------------
+  redis:
+    image: redis:7.2-alpine
+    container_name: atividade02-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    restart: always
+
+  # ---------------------------------------------------------------------
+  # Inicializacao (roda uma vez e termina)
+  # ---------------------------------------------------------------------
+  airflow-init:
+    <<: *airflow-common
+    container_name: atividade02-airflow-init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+          --username "${_AIRFLOW_WWW_USER_USERNAME:-admin}" \
+          --password "${_AIRFLOW_WWW_USER_PASSWORD:-admin}" \
+          --firstname Tech \
+          --lastname Lead \
+          --role Admin \
+          --email admin@calango.com || true
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_WWW_USER_USERNAME: ${_AIRFLOW_WWW_USER_USERNAME:-admin}
+      _AIRFLOW_WWW_USER_PASSWORD: ${_AIRFLOW_WWW_USER_PASSWORD:-admin}
+    restart: "no"
+
+  # ---------------------------------------------------------------------
+  # UI do Airflow — http://localhost:8082
+  # ---------------------------------------------------------------------
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: atividade02-airflow-webserver
+    command: webserver
+    ports:
+      - "8082:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # ---------------------------------------------------------------------
+  # Scheduler — publica as tasks prontas na fila do Redis
+  # ---------------------------------------------------------------------
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: atividade02-airflow-scheduler
+    command: scheduler
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # ---------------------------------------------------------------------
+  # Triggerer — suporte a tasks deferrable (parte da arquitetura padrao)
+  # ---------------------------------------------------------------------
+  airflow-triggerer:
+    <<: *airflow-common
+    container_name: atividade02-airflow-triggerer
+    command: triggerer
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # ---------------------------------------------------------------------
+  # Flower — painel dos workers Celery — http://localhost:5555
+  # ---------------------------------------------------------------------
+  airflow-flower:
+    <<: *airflow-common
+    container_name: atividade02-airflow-flower
+    command: celery flower
+    ports:
+      - "5555:5555"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:5555/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # ---------------------------------------------------------------------
+  # Worker Celery — servico ESCALAVEL (nao usar --scale 1 nem container_name
+  # fixo aqui: a replicacao depende de o Compose poder criar/remover copias
+  # deste mesmo servico).
+  # ---------------------------------------------------------------------
+  airflow-worker:
+    <<: *airflow-common
+    command: celery worker -q default --concurrency=2
+    # Grace period alto o suficiente para o worker terminar a task ativa
+    # (captura + sleep de ate ~20s) apos receber SIGTERM num scale-down.
+    stop_grace_period: 90s
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-db-volume:
+  postgres-marketplace-volume:
