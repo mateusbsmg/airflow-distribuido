@@ -107,7 +107,7 @@ def escalar_para(n: int) -> None:
             "--no-recreate",
             # --no-deps: nao reavalia/reexecuta o airflow-init (depends_on) a cada
             # ajuste. Num host de 2 nucleos o init levava ~5 min e atrasava a subida
-            # dos workers em pleno pico (ver evidencias/autoscaler_tentativa1_sobrecarga.log).
+            # dos workers em pleno pico.
             "--no-deps",
             "--scale",
             f"{WORKER_SERVICE}={n}",
