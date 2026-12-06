@@ -188,3 +188,10 @@ volume — cenarios mais raros que um restart administrativo.
 - **XComs automaticos via `return`**: cada task de captura retorna a lista buscada, sem
   passar conexoes ou credenciais entre tasks.
 - **Agendamento**: `start_date` com `pendulum` em `America/Sao_Paulo` e `catchup=False`.
+
+## 7. Evidencias de execucao
+
+O relatorio com as evidencias de cada etapa (prints das UIs do Airflow e do Flower e
+saidas de terminal, com antes e depois) esta em
+[`RELATORIO_EVIDENCIAS.pdf`](RELATORIO_EVIDENCIAS.pdf). As imagens e os logs que o
+compoem estao em [`evidencias/`](evidencias/).
