@@ -1,0 +1,37 @@
+Disparando 5 execucoes simultaneas de 'fakestore_ingestion_pipeline'...
+[2026-12-06T18:12:27.810+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-06T18:12:27.982+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-06T18:12:28.662+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-06T18:12:30.914+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-06T18:12:31.007+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T151102_4          | 18:11:07+00:00      | 18:11:07+00:00      |          |                  |                      | 18:11:07+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T151102_1          | 18:11:03+00:00      | 18:11:03+00:00      |          |                  |                      | 18:11:03+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T151102_3          | 18:11:06+00:00      | 18:11:06+00:00      |          |                  |                      | 18:11:06+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T151102_5          | 18:11:08+00:00      | 18:11:08+00:00      |          |                  |                      | 18:11:08+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T151102_2          | 18:11:04+00:00      | 18:11:04+00:00      |          |                  |                      | 18:11:04+00:00      |          |            |       
+                                                                                                                                                                                                        
+Pronto. Acompanhe em http://localhost:8082 (Airflow) e http://localhost:5555 (Flower).

@@ -145,9 +145,18 @@ A abordagem de escala e a formula usada estao documentadas no cabecalho de
   capacidade e um cooldown minimo de 60s desde a ultima reducao (evita *flapping*).
 - **Sem perda de trabalho**: a reducao usa `docker compose up -d --scale N`, que remove
   so os containers excedentes; o Compose manda SIGTERM antes do SIGKILL
-  (`stop_grace_period: 90s`), e o Celery trata SIGTERM como *warm shutdown* — termina a
-  task ativa antes de sair. Como o grace period (90s) e maior que o tempo de
-  processamento simulado (ate 20s), nenhuma task em andamento e interrompida.
+  (`stop_grace_period: 90s`). **Correcao de 06/12/2026**: com o padrao da imagem
+  (`DUMB_INIT_SETSID=1`) o `dumb-init` repassava o SIGTERM a TODO o grupo de processos do
+  container, inclusive as tasks em execucao, que morriam na hora (`up_for_retry`, tentativas
+  ate 4) — o grace period so protegia o container, nao a task. O worker agora define
+  `DUMB_INIT_SETSID=0`: o sinal vai so ao processo principal do Celery, que faz o *warm
+  shutdown* (para de aceitar tasks novas e termina as ativas). No pico final (reducao 5->1
+  com tasks em andamento) as 35 task instances ficaram `success` na tentativa 1. Retries
+  automaticos + gravacoes idempotentes continuam como rede de seguranca.
+- **Healthcheck do worker espacado** (`interval: 120s`): o `celery inspect ping` a cada 30s
+  em 5 workers saturava os 2 nucleos do host e derrubava tudo para `unhealthy`.
+- **`--no-deps` na escala**: o autoscaler passou a escalar com `--no-deps`, evitando que
+  cada `up` reexecute o `airflow-init` (levava ~5 min e atrasava a subida em pleno pico).
 
 ### 4.6. Derrubar tudo
 
@@ -164,6 +173,13 @@ a leitura de log *ao vivo* de uma task em execucao (o webserver buscando via HTT
 8793 do worker que a executa) pode nao resolver corretamente quando os workers sao
 efemeros; o log completo, porem, sempre fica disponivel depois que a task termina, porque
 todos os workers compartilham o mesmo volume `./logs`.
+
+O Redis desta stack (`redis:7.2-alpine`) nao tem persistencia customizada, mas isso NAO
+significa que qualquer reinicio perde a fila: validado no QA (`TC06_*.txt`) que um
+`docker compose restart redis` comum preserva a fila, porque o SIGTERM do `restart`
+aciona o SAVE (RDB) padrao do Redis antes de sair, na mesma camada de disco do container.
+A fila so seria perdida de fato num `kill -9` do processo ou na recriacao do container sem
+volume — cenarios mais raros que um restart administrativo.
 
 ## 6. Requisitos obrigatorios atendidos
 

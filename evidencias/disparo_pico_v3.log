@@ -1,0 +1,43 @@
+Disparando 5 execucoes simultaneas de 'fakestore_ingestion_pipeline'...
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:859 FutureWarning: section/key [core/sql_alchemy_conn] has been deprecated, you should use[database/sql_alchemy_conn] instead. Please update your `conf.get*` call to use the new name
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:859 FutureWarning: section/key [core/sql_alchemy_conn] has been deprecated, you should use[database/sql_alchemy_conn] instead. Please update your `conf.get*` call to use the new name
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:859 FutureWarning: section/key [core/sql_alchemy_conn] has been deprecated, you should use[database/sql_alchemy_conn] instead. Please update your `conf.get*` call to use the new name
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:859 FutureWarning: section/key [core/sql_alchemy_conn] has been deprecated, you should use[database/sql_alchemy_conn] instead. Please update your `conf.get*` call to use the new name
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:859 FutureWarning: section/key [core/sql_alchemy_conn] has been deprecated, you should use[database/sql_alchemy_conn] instead. Please update your `conf.get*` call to use the new name
+[2026-12-02T00:54:34.646+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-02T00:54:35.254+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-02T00:54:36.039+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-02T00:54:36.193+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+[2026-12-02T00:54:36.489+0000] {__init__.py:43} INFO - Loaded API auth backend: airflow.api.auth.backend.session
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-02          | 2026-12-02          | None     | True             | None                 | 2026-12-02          | manual   | None       | queued
+     | _pipeline           | 1T215412_4          | 00:54:16+00:00      | 00:54:16+00:00      |          |                  |                      | 00:54:16+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-02          | 2026-12-02          | None     | True             | None                 | 2026-12-02          | manual   | None       | queued
+     | _pipeline           | 1T215412_1          | 00:54:13+00:00      | 00:54:13+00:00      |          |                  |                      | 00:54:13+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-02          | 2026-12-02          | None     | True             | None                 | 2026-12-02          | manual   | None       | queued
+     | _pipeline           | 1T215412_3          | 00:54:15+00:00      | 00:54:15+00:00      |          |                  |                      | 00:54:15+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-02          | 2026-12-02          | None     | True             | None                 | 2026-12-02          | manual   | None       | queued
+     | _pipeline           | 1T215412_5          | 00:54:17+00:00      | 00:54:17+00:00      |          |                  |                      | 00:54:17+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-02          | 2026-12-02          | None     | True             | None                 | 2026-12-02          | manual   | None       | queued
+     | _pipeline           | 1T215412_2          | 00:54:14+00:00      | 00:54:14+00:00      |          |                  |                      | 00:54:14+00:00      |          |            |       
+                                                                                                                                                                                                        
+Pronto. Acompanhe em http://localhost:8082 (Airflow) e http://localhost:5555 (Flower).
+EXIT:0

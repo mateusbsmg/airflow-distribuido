@@ -1,0 +1,91 @@
+[autoscaler] limites: min=1 max=5
+[autoscaler] workers no momento do start: 2
+[autoscaler] fila=0 workers_atual=2 workers_desejado=1
+[autoscaler] demanda baixa ha 1 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=0 workers_atual=2 workers_desejado=1
+[autoscaler] demanda baixa ha 2 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=0 workers_atual=2 workers_desejado=1
+[autoscaler] ESCALANDO PARA BAIXO: 2 -> 1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=14 workers_atual=1 workers_desejado=5
+[autoscaler] ESCALANDO PARA CIMA: 1 -> 5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=14 workers_atual=5 workers_desejado=5
+[autoscaler] fila=10 workers_atual=5 workers_desejado=5
+[autoscaler] fila=6 workers_atual=5 workers_desejado=3
+[autoscaler] demanda baixa ha 1 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=4 workers_atual=5 workers_desejado=2
+[autoscaler] demanda baixa ha 2 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=4 workers_atual=5 workers_desejado=2
+[autoscaler] ESCALANDO PARA BAIXO: 5 -> 2
+[autoscaler] fila=6 workers_atual=2 workers_desejado=3
+[autoscaler] ESCALANDO PARA CIMA: 2 -> 3
+[autoscaler] fila=9 workers_atual=3 workers_desejado=5
+[autoscaler] ESCALANDO PARA CIMA: 3 -> 5
+[autoscaler] fila=9 workers_atual=5 workers_desejado=5
+[autoscaler] fila=8 workers_atual=5 workers_desejado=4
+[autoscaler] demanda baixa ha 1 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=8 workers_atual=5 workers_desejado=4
+[autoscaler] demanda baixa ha 2 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=6 workers_atual=5 workers_desejado=3
+[autoscaler] ESCALANDO PARA BAIXO: 5 -> 3
+[autoscaler] fila=6 workers_atual=3 workers_desejado=3
+[autoscaler] fila=6 workers_atual=3 workers_desejado=3
+[autoscaler] fila=7 workers_atual=3 workers_desejado=4
+[autoscaler] ESCALANDO PARA CIMA: 3 -> 4
+[autoscaler] fila=5 workers_atual=4 workers_desejado=3
+[autoscaler] demanda baixa ha 1 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=3 workers_atual=4 workers_desejado=2
+[autoscaler] demanda baixa ha 2 leitura(s); aguardando streak=3 e cooldown=60s
+[autoscaler] fila=0 workers_atual=4 workers_desejado=1
+[autoscaler] ESCALANDO PARA BAIXO: 4 -> 1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1
+[autoscaler] fila=0 workers_atual=1 workers_desejado=1

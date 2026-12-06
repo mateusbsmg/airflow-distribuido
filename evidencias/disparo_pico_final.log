@@ -1,0 +1,32 @@
+Disparando 5 execucoes simultaneas de 'fakestore_ingestion_pipeline'...
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T161935_5          | 19:19:41+00:00      | 19:19:41+00:00      |          |                  |                      | 19:19:41+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T161935_1          | 19:19:36+00:00      | 19:19:36+00:00      |          |                  |                      | 19:19:36+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T161935_3          | 19:19:39+00:00      | 19:19:39+00:00      |          |                  |                      | 19:19:39+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T161935_4          | 19:19:40+00:00      | 19:19:40+00:00      |          |                  |                      | 19:19:40+00:00      |          |            |       
+                                                                                                                                                                                                        
+     |                     |                     |                     |                     |          |                  | last_scheduling_deci |                     |          |            |       
+conf | dag_id              | dag_run_id          | data_interval_start | data_interval_end   | end_date | external_trigger | sion                 | logical_date        | run_type | start_date | state 
+=====+=====================+=====================+=====================+=====================+==========+==================+======================+=====================+==========+============+=======
+{}   | fakestore_ingestion | manual_pico_2026120 | 2026-12-06          | 2026-12-06          | None     | True             | None                 | 2026-12-06          | manual   | None       | queued
+     | _pipeline           | 6T161935_2          | 19:19:38+00:00      | 19:19:38+00:00      |          |                  |                      | 19:19:38+00:00      |          |            |       
+                                                                                                                                                                                                        
+Pronto. Acompanhe em http://localhost:8082 (Airflow) e http://localhost:5555 (Flower).
