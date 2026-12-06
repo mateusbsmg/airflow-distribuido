@@ -19,9 +19,9 @@ FAKESTORE_BASE_URL = "https://fakestoreapi.com"
 POSTGRES_CONN_ID = "postgres_marketplace"
 SCHEMA_SQL_PATH = Path(__file__).resolve().parents[1] / "include" / "sql" / "create_tables.sql"
 
-# Tempo de processamento simulado apos cada captura. O enunciado pede que o
+# Tempo de processamento simulado após cada captura. O enunciado pede que o
 # pico seja simulado com tasks de ~20s; em desenvolvimento, exporte
-# FAKESTORE_PROCESSING_SECONDS=2 (ou outro valor baixo) para iterar rapido.
+# FAKESTORE_PROCESSING_SECONDS=2 (ou outro valor baixo) para iterar rápido.
 PROCESSING_SECONDS = int(os.environ.get("FAKESTORE_PROCESSING_SECONDS", "20"))
 
 
@@ -56,8 +56,8 @@ def alerta_retry(context: dict[str, Any]) -> None:
     schedule=None,
     start_date=pendulum.datetime(2024, 1, 1, tz="America/Sao_Paulo"),
     catchup=False,
-    # Precisa ser > 1 para permitir disparar varias execucoes simultaneas na
-    # simulacao de pico (o enunciado pede ao menos 5 ao mesmo tempo).
+    # Precisa ser > 1 para permitir disparar várias execuções simultâneas na
+    # simulação de pico (o enunciado pede ao menos 5 ao mesmo tempo).
     max_active_runs=10,
     default_args={
         "owner": "time-dados-calango",
@@ -73,7 +73,7 @@ def alerta_retry(context: dict[str, Any]) -> None:
 def fakestore_ingestion_pipeline():
 
     # ----------------------------------------------------------------- #
-    # Captura: 3 tasks independentes -> o scheduler publica as tres ao
+    # Captura: 3 tasks independentes -> o scheduler publica as três ao
     # mesmo tempo na fila e cada uma pode ser pega por um worker diferente.
     # ----------------------------------------------------------------- #
     @task_group(group_id="captura")
@@ -129,9 +129,9 @@ def fakestore_ingestion_pipeline():
         return capturar_usuarios(), capturar_produtos(), capturar_carrinhos()
 
     # ----------------------------------------------------------------- #
-    # Persistencia: schema -> (usuarios, produtos) em paralelo -> carrinhos
-    # (carrinhos depende de usuarios e produtos existirem, por causa das FKs).
-    # Todas as gravacoes sao idempotentes (upsert / delete+insert).
+    # Persistência: schema -> (usuários, produtos) em paralelo -> carrinhos
+    # (carrinhos depende de usuários e produtos existirem, por causa das FKs).
+    # Todas as gravações são idempotentes (upsert / delete+insert).
     # ----------------------------------------------------------------- #
     @task_group(group_id="persistencia")
     def persistencia(usuarios, produtos, carrinhos):

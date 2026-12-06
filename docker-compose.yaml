@@ -1,34 +1,34 @@
 # =============================================================================
-# ATIVIDADE 02 — AIRFLOW DISTRIBUIDO (CeleryExecutor)
+# ATIVIDADE 02 — AIRFLOW DISTRIBUÍDO (CeleryExecutor)
 # =============================================================================
 #
 # Arquitetura:
-#   postgres              banco de metadados do Airflow (DAGs, execucoes, estados)
-#   postgres_marketplace   banco analitico onde Users/Products/Carts sao gravados
+#   postgres              banco de metadados do Airflow (DAGs, execuções, estados)
+#   postgres_marketplace   banco analítico onde Users/Products/Carts são gravados
 #   redis                  broker Celery (fila "default")
-#   airflow-init           prepara o banco e cria o usuario admin (roda 1 vez)
+#   airflow-init           prepara o banco e cria o usuário admin (roda 1 vez)
 #   airflow-webserver      UI em http://localhost:8082
-#   airflow-scheduler      le as DAGs e publica as tasks na fila
+#   airflow-scheduler      lê as DAGs e publica as tasks na fila
 #   airflow-triggerer      suporte a tasks deferrable
 #   airflow-flower         UI de monitoramento dos workers em http://localhost:5555
-#   airflow-worker         servico ESCALAVEL (sem replica fixa): a quantidade de
-#                          containers e escolhida em tempo de execucao com --scale,
+#   airflow-worker         serviço ESCALÁVEL (sem réplica fixa): a quantidade de
+#                          containers é escolhida em tempo de execução com --scale,
 #                          manualmente ou pelo scripts/autoscaler.py
 #
-# Uso tipico (dentro desta pasta):
+# Uso típico (dentro desta pasta):
 #   docker compose up -d --scale airflow-worker=3      # sobe com 3 workers fixos
-#   docker compose ps                                   # confere quantos estao de pe
+#   docker compose ps                                   # confere quantos estão de pé
 #   docker compose up -d --scale airflow-worker=5       # escala para 5 sem derrubar nada
 #   docker compose up -d --scale airflow-worker=2       # reduz para 2 sem derrubar nada
-#   docker compose stop airflow-worker && docker compose rm -f airflow-worker   # destroi os workers
+#   docker compose stop airflow-worker && docker compose rm -f airflow-worker   # destrói os workers
 #   docker compose down                                 # derruba tudo
 #   docker compose down -v                               # derruba tudo e apaga os volumes
 #
-# stop_grace_period no worker: quando um worker e removido (scale down), o
+# stop_grace_period no worker: quando um worker é removido (scale down), o
 # Docker manda SIGTERM antes do SIGKILL. O Celery trata SIGTERM como "warm
 # shutdown": para de pegar tasks novas, mas termina a task em andamento antes
-# de sair. Por isso o grace period precisa ser MAIOR que o tempo maximo de
-# processamento simulado (FAKESTORE_PROCESSING_SECONDS), senao a task seria
+# de sair. Por isso o grace period precisa ser MAIOR que o tempo máximo de
+# processamento simulado (FAKESTORE_PROCESSING_SECONDS), senão a task seria
 # morta no meio (SIGKILL) e o trabalho seria perdido.
 # =============================================================================
 
@@ -50,13 +50,13 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: '10'
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-    # Hardware do host e modesto (2 nucleos fisicos); o timeout padrao de 120s
-    # para o master do Gunicorn subir e curto demais sob disputa de CPU com o
+    # Hardware do host é modesto (2 núcleos físicos); o timeout padrão de 120s
+    # para o master do Gunicorn subir é curto demais sob disputa de CPU com o
     # scheduler/workers. Aumentado para dar folga ao boot do webserver.
     AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: '300'
     AIRFLOW__WEBSERVER__WORKER_REFRESH_INTERVAL: '60'
-    # Connection automatica (AIRFLOW_CONN_<CONN_ID> em maiusculo) para o banco
-    # onde Users/Products/Carts sao persistidos.
+    # Connection automática (AIRFLOW_CONN_<CONN_ID> em maiúsculo) para o banco
+    # onde Users/Products/Carts são persistidos.
     AIRFLOW_CONN_POSTGRES_MARKETPLACE: postgresql://marketplace:marketplace@postgres_marketplace:5432/marketplace_db
     FAKESTORE_PROCESSING_SECONDS: "${FAKESTORE_PROCESSING_SECONDS:-20}"
   volumes:
@@ -96,7 +96,7 @@ services:
     restart: always
 
   # ---------------------------------------------------------------------
-  # Banco analitico: Users / Products / Carts capturados da FakeStore API
+  # Banco analítico: Users / Products / Carts capturados da FakeStore API
   # ---------------------------------------------------------------------
   postgres_marketplace:
     image: postgres:15-alpine
@@ -130,7 +130,7 @@ services:
     restart: always
 
   # ---------------------------------------------------------------------
-  # Inicializacao (roda uma vez e termina)
+  # Inicialização (roda uma vez e termina)
   # ---------------------------------------------------------------------
   airflow-init:
     <<: *airflow-common
@@ -228,8 +228,8 @@ services:
         condition: service_completed_successfully
 
   # ---------------------------------------------------------------------
-  # Worker Celery — servico ESCALAVEL (nao usar --scale 1 nem container_name
-  # fixo aqui: a replicacao depende de o Compose poder criar/remover copias
+  # Worker Celery — serviço ESCALÁVEL (não usar --scale 1 nem container_name
+  # fixo aqui: a replicação depende de o Compose poder criar/remover copias
   # deste mesmo servico).
   # ---------------------------------------------------------------------
   airflow-worker:
@@ -237,14 +237,14 @@ services:
     command: celery worker -q default --concurrency=2
     environment:
       <<: *airflow-common-env
-      # Warm shutdown de verdade: com DUMB_INIT_SETSID=1 (padrao da imagem) o
+      # Warm shutdown de verdade: com DUMB_INIT_SETSID=1 (padrão da imagem) o
       # dumb-init repassa o SIGTERM a TODO o grupo de processos, inclusive as
-      # tasks em execucao, que morrem na hora (ficam up_for_retry). Com 0 o
-      # sinal vai so ao processo principal do Celery, que para de pegar tasks
+      # tasks em execução, que morrem na hora (ficam up_for_retry). Com 0 o
+      # sinal vai só ao processo principal do Celery, que para de pegar tasks
       # novas e espera as ativas terminarem (dentro do stop_grace_period).
       DUMB_INIT_SETSID: "0"
     # Grace period alto o suficiente para o worker terminar a task ativa
-    # (captura + sleep de ate ~20s) apos receber SIGTERM num scale-down.
+    # (captura + sleep de até ~20s) após receber SIGTERM num scale-down.
     stop_grace_period: 90s
     restart: unless-stopped
     healthcheck:
@@ -252,7 +252,7 @@ services:
         - "CMD-SHELL"
         - 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"'
       # O "inspect ping" sobe um interpretador Python por checagem; com 5 workers
-      # num host de 2 nucleos, o intervalo de 30s saturava a CPU e derrubava
+      # num host de 2 núcleos, o intervalo de 30s saturava a CPU e derrubava
       # tudo para "unhealthy". Intervalo/timeout maiores evitam a tempestade.
       interval: 120s
       timeout: 90s
