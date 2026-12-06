@@ -12,39 +12,37 @@ diretoria pediu que **a capacidade de processamento acompanhe a demanda**.
 ## 2. Arquitetura
 
 ```
-                     ┌──────────────────────┐
-                     │   postgres (meta)     │  estado/execucoes do Airflow
-                     └──────────▲────────────┘
-                                 │
-┌───────────┐   publica task   ┌┴────────────┐   le DAGs / le estado
-│  FakeStore │◄──────────────── │ scheduler    │──────────────────────┐
-│    API     │                  └──────────────┘                      │
-└─────┬──────┘                        │ publica na fila                │
-      │                               ▼                                ▼
-      │                        ┌──────────────┐                 ┌─────────────┐
-      │   requests.get()       │  redis (fila  │◄── pegam task ──│   webserver  │
-      └────────────────────────│  "default")   │                 │  :8082       │
-                                └──────▲────────┘                 └─────────────┘
-                                       │ LLEN default                   │ le logs/estado
-                          ┌────────────┴─────────────┐                 ▼
-                          │   scripts/autoscaler.py    │        ┌─────────────┐
-                          │  (roda no host, polling)   │        │   flower     │
-                          └────────────┬────────────── ┘        │  :5555       │
-                     docker compose up --scale            └─────────────┘
-                                       │
-                 ┌─────────────────────┼─────────────────────┐
-                 ▼                     ▼                     ▼
-          airflow-worker        airflow-worker        airflow-worker   (1..5 copias,
-          (Celery, concurrency=2)                                       escaladas em
-                 │                     │                     │          tempo real)
-                 └─────────────────────┴─────────────────────┘
-                                       │ INSERT ... ON CONFLICT
-                                       ▼
-                         ┌──────────────────────────┐
-                         │  postgres_marketplace     │  usuarios / produtos /
-                         │  (:5435 no host)          │  carrinhos / carrinho_itens
-                         └──────────────────────────┘
+┌───────────────────┐  ┌───────────────────┐  ┌───────────────────┐
+│ airflow-webserver │  │ airflow-scheduler │  │   airflow-flower  │
+│      UI :8082     │  │   (+ triggerer)   │  │      UI :5555     │
+└───────────────────┘  └───────────────────┘  └───────────────────┘
+          │                │         │                  │
+          │ lê estado      │ grava   │ publica tasks    │ monitora
+          │                │         │                  │
+          ▼                ▼         ▼                  ▼
+┌──────────────────────────────┐  ┌──────────────────────────────────────────┐
+│           postgres           │  │                  redis                   │
+│     metadados do Airflow     │  │      fila "default" (broker Celery)      │
+└──────────────────────────────┘  └──────────────────────────────────────────┘
+                                            │                      │
+                                            │ pegam tasks          │ LLEN default
+                                            ▼                      ▼
+                requests.get()    ┌───────────────────┐  ┌───────────────────┐
+             ┌────────────────────┤   airflow-worker  │  │   autoscaler.py   │
+             │                    │  (1 a 5, conc.=2) │◄─│  (no host, 15 s)  │
+             │                    └───────────────────┘  └───────────────────┘
+             │                              │
+             │                              │
+             │                              │ INSERT ... ON CONFLICT
+             ▼                              ▼
+┌────────────────────────┐        ┌──────────────────────────────────────────┐
+│     FakeStore API      │        │           postgres_marketplace           │
+│/users /products /carts │        │   usuarios, produtos, carrinhos, itens   │
+└────────────────────────┘        └──────────────────────────────────────────┘
 ```
+
+O `autoscaler.py` (seta `◄─`) ajusta a quantidade de workers com
+`docker compose up -d --scale airflow-worker=N`, com base no `LLEN default` do Redis.
 
 - **postgres**: metadados do Airflow (DAGs, execucoes, estado de cada task).
 - **postgres_marketplace**: onde Users/Products/Carts capturados da FakeStore API sao
@@ -175,13 +173,18 @@ efemeros; o log completo, porem, sempre fica disponivel depois que a task termin
 todos os workers compartilham o mesmo volume `./logs`.
 
 O Redis desta stack (`redis:7.2-alpine`) nao tem persistencia customizada, mas isso NAO
-significa que qualquer reinicio perde a fila: validado no QA (`TC06_*.txt`) que um
-`docker compose restart redis` comum preserva a fila, porque o SIGTERM do `restart`
+significa que qualquer reinicio perde a fila: um `docker compose restart redis`
+comum preserva a fila, porque o SIGTERM do `restart`
 aciona o SAVE (RDB) padrao do Redis antes de sair, na mesma camada de disco do container.
 A fila so seria perdida de fato num `kill -9` do processo ou na recriacao do container sem
 volume — cenarios mais raros que um restart administrativo.
 
 ## 6. Requisitos obrigatorios atendidos
 
-Ver `CHECKLIST_REQUISITOS.md` para o checklist detalhado, requisito a requisito, com o
-status de validacao.
+- **Fonte de dados**: FakeStore API (`/users`, `/products`, `/carts`), em
+  `dags/fakestore_ingestion_pipeline.py`.
+- **TaskFlow API**: a DAG usa `@dag`, `@task` e `@task_group`; as dependencias saem da
+  chamada das funcoes (ex.: `salvar_carrinhos(carrinhos)`).
+- **XComs automaticos via `return`**: cada task de captura retorna a lista buscada, sem
+  passar conexoes ou credenciais entre tasks.
+- **Agendamento**: `start_date` com `pendulum` em `America/Sao_Paulo` e `catchup=False`.
