@@ -18,10 +18,19 @@ Write-Host "Disparando $Quantidade execucoes simultaneas de '$dagId'..."
 $jobs = @()
 for ($i = 1; $i -le $Quantidade; $i++) {
     $runId = "manual_pico_${timestamp}_$i"
+    # execution_date precisa ser distinto por causa da constraint unica
+    # (dag_id, execution_date) do Airflow: disparos no mesmo segundo colidem e
+    # so o primeiro cria DagRun de verdade (os demais falham com
+    # DagRunAlreadyExists). 1s de distancia entre eles preserva a sobreposicao
+    # real das execucoes, ja que cada uma dura ~20-25s.
+    # sufixo Z explicito: sem ele, o Airflow interpreta a string no timezone
+    # default do DAG (America/Sao_Paulo, UTC-3) em vez de UTC, e a execucao
+    # fica com o logical_date ~3h no futuro — nunca roda de verdade.
+    $execDate = (Get-Date).ToUniversalTime().AddSeconds($i).ToString("yyyy-MM-ddTHH:mm:ss") + "Z"
     $jobs += Start-Job -ScriptBlock {
-        param($runId, $dagId)
-        docker compose exec -T airflow-scheduler airflow dags trigger $dagId --run-id $runId
-    } -ArgumentList $runId, $dagId
+        param($runId, $dagId, $execDate)
+        docker compose exec -T airflow-scheduler airflow dags trigger $dagId --run-id $runId --exec-date $execDate
+    } -ArgumentList $runId, $dagId, $execDate
 }
 
 Write-Host "Aguardando os $Quantidade disparos terminarem..."
